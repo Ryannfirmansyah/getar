@@ -31,6 +31,8 @@ export class QuakeMap {
   private view: View;
   private fit = 1;
   private frame = 0;
+  private drawnPlace = "";
+  private topChanged = true;
   private filter: Filter;
   private fresh = 0;
   private halfWidth = 50;
@@ -70,11 +72,13 @@ export class QuakeMap {
   setLine(line: Line, halfWidth: number): void {
     this.options.line = line;
     this.halfWidth = halfWidth;
+    this.topChanged = true;
     this.draw();
   }
 
   pick(index: number | null): void {
     this.picked = index;
+    this.topChanged = true;
     this.draw();
   }
 
@@ -114,6 +118,8 @@ export class QuakeMap {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
     }
+    // Setting the size of a canvas also clears it.
+    this.drawnPlace = "";
     const zoom = this.view.scale / this.fit;
     // The area always fills the frame, so on a tall phone screen the map starts closer in.
     this.fit = Math.max(width / (bounds.east - bounds.west), height / (bounds.north - bounds.south));
@@ -126,9 +132,14 @@ export class QuakeMap {
     this.frame = requestAnimationFrame(() => {
       this.frame = 0;
       this.keepInside();
-      this.drawGround();
+      const { lon, lat, scale } = this.view;
+      const place = [lon, lat, scale, this.ground.width, this.ground.height].join();
+      // Coastlines are slow to draw, so they are only drawn again when the map has moved.
+      if (place !== this.drawnPlace) this.drawGround();
+      if (place !== this.drawnPlace || this.topChanged) this.drawTop();
+      this.drawnPlace = place;
+      this.topChanged = false;
       this.points.draw(this.view, this.filter, this.fresh);
-      this.drawTop();
     });
   }
 
@@ -382,7 +393,7 @@ export class QuakeMap {
       else return;
       event.preventDefault();
     });
-    for (const type of ["focus", "blur"]) root.addEventListener(type, () => this.draw());
+    for (const type of ["focus", "blur"]) root.addEventListener(type, () => ((this.topChanged = true), this.draw()));
     root.addEventListener("dblclick", (event) => {
       if (!(event.target as Element).closest("button")) this.zoomBy(2, local(event));
     });

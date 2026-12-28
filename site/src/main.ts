@@ -256,8 +256,8 @@ function explore(events: Events, findings: Findings): void {
     play.textContent = "Pause";
     let before = performance.now();
     const step = (now: number) => {
-      // A year passes each second. After a pause, such as a visit to another tab, it goes on where it was.
-      filter.to = Math.min(last, filter.to + (Math.min(100, Math.max(0, now - before)) / 1000) * 365.25);
+      // A year passes each second. It goes on where it was after a visit to another tab.
+      filter.to = Math.min(last, filter.to + (Math.min(1000, Math.max(0, now - before)) / 1000) * 365.25);
       before = now;
       to.valueAsNumber = filter.to;
       refresh(75);
