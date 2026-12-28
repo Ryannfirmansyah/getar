@@ -1,0 +1,28 @@
+"""Cities used for the regional table: coordinates of the city centre, longitude and latitude."""
+
+CITIES: dict[str, tuple[float, float]] = {
+    "Banda Aceh": (95.32, 5.55),
+    "Medan": (98.67, 3.59),
+    "Padang": (100.35, -0.95),
+    "Bengkulu": (102.27, -3.80),
+    "Bandar Lampung": (105.26, -5.43),
+    "Jakarta": (106.85, -6.21),
+    "Bandung": (107.61, -6.91),
+    "Yogyakarta": (110.37, -7.80),
+    "Surabaya": (112.75, -7.26),
+    "Denpasar": (115.22, -8.65),
+    "Mataram": (116.12, -8.58),
+    "Kupang": (123.61, -10.17),
+    "Pontianak": (109.34, -0.03),
+    "Balikpapan": (116.83, -1.27),
+    "Makassar": (119.43, -5.14),
+    "Mamuju": (118.89, -2.68),
+    "Palu": (119.87, -0.90),
+    "Kendari": (122.51, -3.99),
+    "Gorontalo": (123.06, 0.54),
+    "Manado": (124.84, 1.49),
+    "Ternate": (127.37, 0.79),
+    "Ambon": (128.18, -3.70),
+    "Sorong": (131.25, -0.88),
+    "Jayapura": (140.72, -2.53),
+}
