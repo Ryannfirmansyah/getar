@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+data/raw/
+node_modules/
+site/dist/
+.claude/
+.DS_Store
+site/test-results/
+site/playwright-report/

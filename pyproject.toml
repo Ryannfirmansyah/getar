@@ -1,0 +1,31 @@
+[project]
+name = "getar"
+version = "1.0.0"
+description = "A statistical look at 37 years of earthquakes in and around Indonesia."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Ryan Firmansyah" }]
+dependencies = ["duckdb>=1.4", "numpy>=2.1", "scipy>=1.14"]
+
+[project.scripts]
+getar = "getar.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/getar"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
