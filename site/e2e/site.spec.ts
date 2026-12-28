@@ -59,26 +59,30 @@ test("tells about a chosen earthquake", async ({ page }) => {
   await expect(card).toBeHidden();
 });
 
-test("draws each earthquake where the map says it is", async ({ page }) => {
-  await open(page);
-  await slide(page, "size", 7.4);
-  await page.locator("#from").evaluate((input: HTMLInputElement) => input.scrollIntoView());
+/** How orange the picture is at the dot of Palu 2018, and a little beside it, where the map is pale. */
+async function paluColors(page: Page): Promise<[dot: number, beside: number]> {
   const { x, y } = await locate(page, 119.846, -0.256);
   const image = (await page.locator("#map").screenshot()).toString("base64");
-  // The dot of Palu 2018 is orange, and the sea or land around it is pale.
-  const colors = await page.evaluate(
+  return page.evaluate(
     async ([data, x, y]) => {
       const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
-      const canvas = new OffscreenCanvas(picture.width, picture.height);
-      const context = canvas.getContext("2d")!;
+      const context = new OffscreenCanvas(picture.width, picture.height).getContext("2d")!;
       context.drawImage(picture, 0, 0);
-      return [0, 14].map((away) => [...context.getImageData(Math.round(x + away), Math.round(y - away), 1, 1).data]);
+      const orange = (away: number) => {
+        const [red, , blue] = context.getImageData(Math.round(x + away), Math.round(y - away), 1, 1).data;
+        return red! - blue!;
+      };
+      return [orange(0), orange(14)] as [number, number];
     },
     [image, x, y] as const,
   );
-  const redness = ([red, , blue]: number[]) => red! - blue!;
-  expect(redness(colors[0]!)).toBeGreaterThan(120);
-  expect(redness(colors[1]!)).toBeLessThan(40);
+}
+
+test("draws each earthquake where the map says it is", async ({ page }) => {
+  await open(page);
+  await slide(page, "size", 7.4);
+  await expect.poll(async () => (await paluColors(page))[0]).toBeGreaterThan(120);
+  expect((await paluColors(page))[1]).toBeLessThan(40);
 });
 
 test("puts the ends of the slice where the line says", async ({ page }) => {
@@ -92,17 +96,15 @@ test("puts the ends of the slice where the line says", async ({ page }) => {
 
 test("comes back after the graphics card was taken away", async ({ page }) => {
   await open(page);
-  const picture = () => page.locator("#map").screenshot();
-  const before = await picture();
-  await page.evaluate(async () => {
-    const canvas = document.querySelectorAll<HTMLCanvasElement>("#map canvas")[1]!;
-    const loss = canvas.getContext("webgl2")!.getExtension("WEBGL_lose_context")!;
-    loss.loseContext();
-    await new Promise((done) => setTimeout(done, 200));
-    loss.restoreContext();
-    await new Promise((done) => setTimeout(done, 500));
-  });
-  expect((await picture()).equals(before)).toBe(true);
+  await slide(page, "size", 7.4);
+  await expect.poll(async () => (await paluColors(page))[0]).toBeGreaterThan(120);
+  const loss = await page.evaluateHandle(
+    () => document.querySelectorAll<HTMLCanvasElement>("#map canvas")[1]!.getContext("webgl2")!.getExtension("WEBGL_lose_context")!,
+  );
+  await loss.evaluate((extension) => extension.loseContext());
+  await expect.poll(async () => (await paluColors(page))[0]).toBeLessThan(40);
+  await loss.evaluate((extension) => extension.restoreContext());
+  await expect.poll(async () => (await paluColors(page))[0]).toBeGreaterThan(120);
 });
 
 test("can be used without a mouse", async ({ page }) => {
