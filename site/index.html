@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Getar: 37 years of earthquakes in and around Indonesia</title>
+    <meta
+      name="description"
+      content="67,000 earthquakes in and around Indonesia since 1990, on a map you can cut open, and what the numbers can and cannot say."
+    />
+    <meta property="og:title" content="Getar: 37 years of earthquakes in and around Indonesia" />
+    <meta property="og:description" content="Cut the Earth open under Indonesia and see the sinking plates in 67,000 earthquakes." />
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#findings">Skip the map</a>
+    <header class="top">
+      <p class="brand">Getar</p>
+      <h1>The plates sinking under Indonesia, drawn by its earthquakes</h1>
+      <nav aria-label="Page">
+        <a href="#findings">What the data says</a>
+        <a href="#cities">Your city</a>
+        <a href="#method">Method and limits</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="explorer" aria-label="Map of earthquakes">
+        <p id="status" class="status" role="status">Loading the earthquakes…</p>
+        <div id="explorer" hidden>
+          <div class="controls">
+            <div class="time">
+              <button type="button" id="play" class="play">Play</button>
+              <div class="range">
+                <canvas id="histogram" aria-hidden="true"></canvas>
+                <input type="range" id="from" aria-label="From" />
+                <input type="range" id="to" aria-label="Until" />
+              </div>
+              <output id="period"></output>
+            </div>
+            <label class="size">
+              <span>Magnitude <output id="size-value"></output> or more</span>
+              <input type="range" id="size" min="4" max="7.5" step="0.1" value="4" />
+            </label>
+            <fieldset class="depths">
+              <legend>Depth</legend>
+              <div id="depths"></div>
+            </fieldset>
+          </div>
+
+          <div class="map-frame">
+            <div id="map" class="map" role="group" tabindex="0" aria-label="Map. Arrow keys move it, plus and minus zoom, and Enter reads about the largest earthquake at the centre."></div>
+            <div class="zoom">
+              <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            </div>
+            <div id="card" class="card" hidden></div>
+          </div>
+
+          <div class="slice">
+            <div class="slice-text">
+              <h2>A slice through the Earth, from A to B</h2>
+              <p id="slice-text"></p>
+              <div id="presets" class="presets" role="group" aria-label="Places to cut"></div>
+              <label class="width">
+                <span>Slice width <output id="width-value"></output></span>
+                <input type="range" id="width" min="20" max="200" step="10" value="60" />
+              </label>
+            </div>
+            <div id="section" class="section" role="img" aria-label="Earthquakes by depth along the line"></div>
+          </div>
+        </div>
+        <noscript><p>The map needs JavaScript.</p></noscript>
+      </section>
+
+      <article id="findings" class="findings" tabindex="-1"></article>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

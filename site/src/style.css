@@ -1,0 +1,755 @@
+/* A sea chart in daylight: pale water, white land, and colour kept for the earthquakes. */
+:root {
+  --page: #f1f5f6;
+  --sheet: #ffffff;
+  --ink: #17242b;
+  --quiet: #4c5c64;
+  --line: #c9d3d8;
+  --edge: #84959d;
+  --accent: #175f7d;
+  color-scheme: light;
+  accent-color: var(--accent);
+  scroll-padding-top: 16px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+p,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.16em;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- Top ---------- */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 26px;
+  padding: 18px clamp(16px, 2.6vw, 40px) 12px;
+}
+
+.brand {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.top h1 {
+  flex: 1 1 420px;
+  font-size: clamp(1.3rem, 1rem + 1.25vw, 1.75rem);
+}
+
+.top nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.status {
+  padding: 0 clamp(16px, 2.6vw, 40px) 10px;
+  color: var(--quiet);
+}
+
+/* ---------- Map ---------- */
+
+.map-frame {
+  position: relative;
+  border-block: 1px solid var(--line);
+}
+
+.map {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, min(39.5vw, 56vh), 780px);
+  overflow: hidden;
+  background: #dfe8ec;
+  cursor: grab;
+  /* One finger scrolls the page up and down, sideways it moves the map. */
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.map:focus-visible {
+  outline-offset: -4px;
+}
+
+.map:active {
+  cursor: grabbing;
+}
+
+.map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.handle {
+  position: absolute;
+  top: -15px;
+  left: -15px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1;
+  cursor: move;
+  touch-action: none;
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+}
+
+.zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.zoom button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: var(--sheet);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zoom button + button {
+  border-top: 1px solid var(--line);
+}
+
+.zoom button:hover {
+  background: var(--page);
+}
+
+.zoom button:focus-visible {
+  outline-offset: -4px;
+}
+
+.card {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: grid;
+  gap: 1px;
+  max-width: min(330px, calc(100% - 24px));
+  padding: 11px 46px 12px 15px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: #fff;
+  line-height: 1.4;
+}
+
+.card a {
+  color: #a9dcf0;
+}
+
+.card button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.card :focus-visible {
+  outline-color: #fff;
+}
+
+/* ---------- Controls ---------- */
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(340px, 2.2fr) minmax(180px, 1fr) auto;
+  align-items: end;
+  gap: 14px 40px;
+  padding: 10px clamp(16px, 2.6vw, 40px) 12px;
+  background: var(--sheet);
+  border-top: 1px solid var(--line);
+}
+
+.time {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 16px;
+}
+
+.time output {
+  grid-column: 2;
+}
+
+.play {
+  width: 78px;
+  min-height: 42px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.play:hover {
+  background: #0f4860;
+}
+
+.range {
+  position: relative;
+  height: 46px;
+}
+
+.range canvas {
+  position: absolute;
+  inset: 0 9px 10px;
+  width: calc(100% - 18px);
+  height: 36px;
+}
+
+/* Two sliders on one track: only their knobs react, so each can be reached. */
+.range input {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  pointer-events: none;
+}
+
+.range input::-webkit-slider-runnable-track {
+  height: 20px;
+}
+
+.range input::-webkit-slider-thumb {
+  width: 18px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  background: var(--accent);
+  appearance: none;
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+
+.range input::-moz-range-thumb {
+  width: 14px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  background: var(--accent);
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+
+.range input:focus-visible {
+  outline: none;
+}
+
+.range input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--ink);
+}
+
+.range input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--ink);
+}
+
+.size,
+.width {
+  display: grid;
+  gap: 2px;
+}
+
+.size input,
+.width input {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+}
+
+.depths {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.depths legend {
+  padding: 0;
+}
+
+.depths > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+
+.depths label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.depths input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+
+.depths i {
+  width: 26px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+/* ---------- Slice ---------- */
+
+.slice {
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+  gap: 20px 48px;
+  padding: 24px clamp(16px, 2.6vw, 40px) 28px;
+  background: var(--sheet);
+  border-bottom: 1px solid var(--line);
+}
+
+.slice h2 {
+  margin-bottom: 8px;
+  font-size: 1.35rem;
+}
+
+.width {
+  max-width: 260px;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 20px;
+}
+
+.presets button {
+  min-height: 40px;
+  padding: 6px 15px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: var(--sheet);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.presets button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.presets button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.section canvas {
+  display: block;
+  width: 100%;
+}
+
+@media (max-width: 980px) {
+  .controls,
+  .slice {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  /* On a small screen the map comes first and what changes it comes after. */
+  #explorer {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .map-frame {
+    order: -1;
+  }
+}
+
+/* ---------- Findings ---------- */
+
+.findings {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 72px 20px 80px;
+}
+
+.findings:focus {
+  outline: none;
+}
+
+.findings section + section {
+  margin-top: 84px;
+}
+
+.findings h2 {
+  margin-bottom: 14px;
+  font-size: clamp(1.55rem, 1.2rem + 1.5vw, 2.1rem);
+}
+
+.findings p,
+.findings dd {
+  max-width: 68ch;
+}
+
+.findings figure,
+.table-wrap {
+  margin: 26px 0 0;
+}
+
+.findings svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+figcaption,
+.note {
+  margin-top: 12px;
+  color: var(--quiet);
+  font-size: 0.98rem;
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+.tick {
+  fill: var(--quiet);
+  font-size: 14px;
+}
+
+.label {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.grid {
+  stroke: var(--line);
+}
+
+.fit {
+  fill: none;
+  stroke-width: 2;
+}
+
+.bar-all {
+  fill: #8fa5af;
+}
+
+.bar-m5 {
+  fill: #d8772f;
+}
+
+.bar-m55 {
+  fill: #a8231d;
+}
+
+.findings p + p {
+  margin-top: 12px;
+}
+
+.findings .panel {
+  margin: 16px 0 4px;
+  font-weight: 500;
+}
+
+.key {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin: 0 3px 0 0;
+  vertical-align: -1px;
+}
+
+.table-wrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  padding-bottom: 6px;
+  text-align: left;
+  font-weight: 500;
+}
+
+th,
+td {
+  padding: 8px 18px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+
+thead th {
+  border-color: var(--edge);
+  color: var(--quiet);
+  font-weight: 500;
+}
+
+tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.choose {
+  display: grid;
+  gap: 4px;
+  margin-top: 20px;
+  font-weight: 500;
+}
+
+.choose select {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: var(--sheet);
+  font-weight: 400;
+}
+
+#decay-text {
+  margin-top: 14px;
+}
+
+table .quiet {
+  white-space: nowrap;
+}
+
+.cities tbody th,
+.cities td {
+  vertical-align: middle;
+}
+
+.cities td:last-child {
+  white-space: nowrap;
+}
+
+.cities .strip-cell,
+.cities .scale {
+  width: 41%;
+}
+
+.cities .history {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cities .history circle {
+  fill: #a8231d;
+  fill-opacity: 0.45;
+  stroke: #a8231d;
+  stroke-width: 0.8;
+}
+
+.scale-years {
+  position: relative;
+  display: block;
+  height: 1.5em;
+}
+
+.scale-years span {
+  position: absolute;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.nowrap {
+  margin-right: 14px;
+  white-space: nowrap;
+}
+
+.findings dl {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 14px 24px;
+  margin: 0 0 28px;
+}
+
+.findings dt {
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .findings {
+    padding-top: 52px;
+  }
+
+  .findings section + section {
+    margin-top: 64px;
+  }
+
+  .findings dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .findings dd {
+    margin-bottom: 14px;
+  }
+
+  /* Each city becomes a block: its name and largest earthquake, with the years below. */
+  .cities thead th:not(.scale) {
+    display: none;
+  }
+
+  tbody th {
+    white-space: normal;
+  }
+
+  .cities,
+  .cities thead,
+  .cities thead th,
+  .cities tbody {
+    display: block;
+  }
+
+  .cities thead tr {
+    display: block;
+  }
+
+  .cities tbody tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cities th,
+  .cities td {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .cities td:nth-of-type(2) {
+    display: none;
+  }
+
+  .cities td:nth-of-type(3) {
+    grid-row: 1;
+    grid-column: 2;
+    text-align: right;
+  }
+
+  .cities .strip-cell {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+
+  /* The drawing shrinks with the screen, so its words are drawn larger. */
+  .tick,
+  .label {
+    font-size: 22px;
+  }
+
+  th,
+  td {
+    padding-right: 13px;
+  }
+}
